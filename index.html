@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>摇一摇抽签</title>
+    <style>
+        body {
+            text-align: center;
+            padding-top: 100px;
+            background-color: #f0f0f0;
+            font-family: Arial, sans-serif;
+        }
+        #img {
+            width: 80%;
+            max-width: 300px;
+            border-radius: 10px;
+            box-shadow: 0 0 20px rgba(0,0,0,0.2);
+            transition: transform 0.2s;
+        }
+        #result {
+            margin-top: 30px;
+            font-size: 24px;
+            font-weight: bold;
+            color: #d4af37;
+        }
+        #startBtn {
+            margin-top: 20px;
+            padding: 10px 20px;
+            background: #333;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+    <h2>财神爷送福</h2>
+    <img id="img" src="your-image.jpg" alt="财神爷"> <!-- 请把这里的图片名改成你自己的 -->
+    <div id="result">摇一摇手机，接好运！</div>
+    <button id="startBtn">开始监听摇一摇</button>
+
+    <script>
+        // 获取页面元素
+        const img = document.getElementById('img');
+        const result = document.getElementById('result');
+        const btn = document.getElementById('startBtn');
+
+        // 祝福语库
+        const words = [
+            "大吉大利，财源滚滚！",
+            "万事如意，心想事成！",
+            "步步高升，日进斗金！",
+            "福星高照，好运连连！",
+            "身体健康，阖家欢乐！"
+        ];
+
+        let listening = false; // 是否已经开始监听
+
+        // 摇一摇核心逻辑
+        function initShake() {
+            if (listening) return;
+            listening = true;
+            btn.innerText = "正在监听... (摇一摇试试)";
+
+            // 1. 监听设备运动
+            window.addEventListener('devicemotion', function onMove(event) {
+                // 2. 获取加速度数据
+                const acc = event.accelerationIncludingGravity;
+                const x = Math.abs(acc.x);
+                const y = Math.abs(acc.y);
+                const z = Math.abs(acc.z);
+
+                // 3. 判断摇晃强度 (数值越大代表摇得越用力)
+                if (x > 10 || y > 10 || z > 10) {
+                    handleShake();
+                    // 防止连续触发，监听一次后移除事件
+                    window.removeEventListener('devicemotion', onMove);
+                }
+            }, false);
+        }
+
+        // 处理摇晃后的动作
+        function handleShake() {
+            // 让图片抖一下
+            img.style.transform = 'rotate(10deg)';
+            setTimeout(() => { img.style.transform = 'rotate(-10deg)'; }, 100);
+            setTimeout(() => { img.style.transform = 'rotate(0deg)'; }, 200);
+
+            // 随机显示一句话
+            const randomText = words[Math.floor(Math.random() * words.length)];
+            result.innerText = randomText;
+            btn.innerText = "恭喜！再试一次";
+            btn.onclick = () => { location.reload(); }; // 点击重新加载页面
+        }
+
+        // 点击按钮开始监听
+        btn.addEventListener('click', initShake);
+    </script>
+</body>
+</html>
